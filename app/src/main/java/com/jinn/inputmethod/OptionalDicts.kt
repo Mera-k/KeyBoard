@@ -82,9 +82,9 @@ data class OptionalDict(
 object OptionalDicts {
 
     private const val GITEE =
-        "https://gitee.com/yezijinn/Jinn_AndroidInputMethod/releases/download"
+        "https://gitee.com/Mera-k/KeyBoard/releases/download"
     private const val GITHUB =
-        "https://github.com/yezijinn/Jinn_AndroidInputMethod/releases/download"
+        "https://github.com/Mera-k/KeyBoard/releases/download"
 
     /**
      * 分片短语库的 Release tag（2026-10-10 起，B+ 重切）。

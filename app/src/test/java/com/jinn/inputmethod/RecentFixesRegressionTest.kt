@@ -5982,13 +5982,13 @@ class RecentFixesRegressionTest {
             "交付路径共用判型",
             "ClipboardImageExport.mimeOf(item, bytes)" in codeOf("JinnIme.kt"),
         )
-        // 需求：2 级词库未就位时，「补充短语词库」入口要比旁边那个更显眼（词库决定能打出多少词）
+        // 词库包下载入口已移除（2026-12-09：只随包内置词库，页面不再列出任何外部 Release 附件），
+        // 反向钉住，防止它被顺手恢复
         val settingsSrc = codeOf("SettingsActivity.kt")
-        assertTrue("入口有提醒态", "private fun refreshDictEntryEmphasis()" in settingsSrc)
-        assertTrue("提醒态换成主按钮底图", "R.drawable.btn_aurora_primary" in settingsSrc)
-        assertTrue("常规态回到次级底图", "R.drawable.btn_aurora_secondary" in settingsSrc)
-        assertTrue("判据与词库页同源", "OptionalDicts.isInstalled(" in settingsSrc)
-        assertTrue("进页面就要应用", "refreshDictEntryEmphasis()" in settingsSrc)
+        assertFalse("设置页仍有下载提醒态", "refreshDictEntryEmphasis" in settingsSrc)
+        val dictSrc = codeOf("DictManagerActivity.kt")
+        assertTrue("词库包卡片必须被开关关掉", "private val showOptionalPacks = false" in dictSrc)
+        assertTrue("清单卡片渲染必须在开关之后", "if (showOptionalPacks) {" in dictSrc)
         assertTrue(
             "词库页用同一判据",
             "OptionalDicts.isInstalled(dictDir(), dict)" in codeOf("DictManagerActivity.kt"),

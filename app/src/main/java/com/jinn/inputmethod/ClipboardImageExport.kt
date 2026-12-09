@@ -318,7 +318,7 @@ internal object ClipboardImageExport {
     }
 
     /** 相册里的子目录名（与图库选图链路的目录命名哲学一致：用户能一眼认出是自己存的） */
-    const val ALBUM_DIR = "精灵输入法"
+    const val ALBUM_DIR = "online 键盘"
 
     /**
      * 「收藏并移出」成功的回执文案（收藏 + 移出 + 从历史移除三件事都说全）。

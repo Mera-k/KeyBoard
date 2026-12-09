@@ -3,7 +3,7 @@ package com.jinn.inputmethod
 import org.json.JSONObject
 
 /**
- * 精灵输入法与 CapsWriter Offline 的通信协议。
+ * online 键盘与 CapsWriter Offline 的通信协议。
  *
  * 字段名必须与服务端 core/protocol.py 的 AudioMessage.from_dict 逐字一致：
  * 五个必填名缺失会触发 KeyError，其余四个有默认值，额外键被忽略。

@@ -1,9 +1,12 @@
-# 精灵输入法
+# online 键盘
 
-A lightweight Android IME: QWERTY & 9-key T9 full pinyin, Shuangpin (8 schemes), 9-key numpad, clipboard history, optional
+A lightweight Android IME: QWERTY & 9-key T9 full pinyin, Shuangpin (8 schemes), 9-key numpad, clipboard history, custom
 dictionaries. Pinyin, clipboard and dictionaries run on-device, no server needed; APK ~3.8MB with no bundled speech data (on-demand local offline Sherpa-ONNX models supported).
 
 English ｜ [中文](README.md)
+
+> Modified fork of [yezijinn/Jinn_AndroidInputMethod](https://github.com/yezijinn/Jinn_AndroidInputMethod),
+> distributed under GPL-3.0; modifications start 2026-12-08.
 
 > **Voice dictation is optional**: 9 recognition backends — on-device offline (Sherpa-ONNX, no network or key; engine
 > and open streaming/offline models can be downloaded or imported), self-hosted
@@ -40,7 +43,7 @@ English ｜ [中文](README.md)
 - Vibration: off / weak / medium / strong (default medium); delete and clear use a double-pulse pattern (the only cue when muted)
 
 **Dictionaries and learning**
-- Optional packs in Settings ("Supplement phrase dictionaries"): 400K entries built in, plus three downloadable packs — level 2 900K (recommended), level 3 700K, level 4 210K (re-split 2026-10-10); loaded only when idle, IME restarts automatically after add/removal. First use of a pack builds an index cache (see the "Storage usage" page)
+- Built-in dictionary: 400K entries ship inside the APK — no online download source of any kind; extend it with the custom dictionary below
 - Custom dictionary (two entries on one page, sharing the same text): "Import .txt" picks your own file; "Quick add" opens an editable page and saving applies immediately. One entry per line, `word  pinyin` (e.g. `黄霄雲 huang xiao yun`) — any run of spaces, full-width spaces, NBSPs or TABs works, and the text is normalized to the standard form on import/save; 8M characters / 50K entries max; packed into `custom_user.txt.xz` and merged with the built-in lexicon, IME restarts after saving. Multi-character words are **not** filtered by the rare-character tier tables (traditional and rare characters work); single characters still follow the "More rare characters" switches. The source text travels with config backup, re-edit or delete from the dictionary page
 - User word frequency: remembers chosen candidates and ranks them higher; stored locally only, switchable
 - Selection ledger / User dictionary (off by default): appends every candidate you actually commit from the 26-key layout as `word  pinyin` lines into a local file, as raw material for your own dictionary; append-only, and turning it off deletes the file. Enabling requires typing uppercase `OK` in the explanatory dialog. Check frequencies, export (Rime / TSV / word list) and import from Settings → "Generate user dictionary". This file is **not** carried by config backup
@@ -55,7 +58,7 @@ English ｜ [中文](README.md)
 - Credentials are encrypted with the Android Keystore; credential pages block screenshots; copied keys are wiped from clipboard history
 
 **Config backup** (Settings)
-- Exports all settings plus word frequency (optionally clipboard history and downloaded dictionaries) into one encrypted `.jinn` file
+- Exports all settings plus word frequency (optionally clipboard history and the custom dictionary) into one encrypted `.jinn` file
 - AES-256-GCM with a Chinese-character password (never stored); import as "restore over" or "merge data only"; contents previewed before import (time / source device / per-section counts)
 
 **Voice dictation** (optional: on-device offline / self-hosted / 7 cloud backends)
@@ -96,13 +99,20 @@ Strictly follows the server's `core/protocol.py`: one dictation = several `is_fi
 trailing `is_final=true` frame with `data=""`; the server returns cumulative text, which the client
 overwrite-displays and never concatenates itself.
 
+## Install & share
+
+- Just send the `com.mera.onlinekeyboard.apk` from the repo root to your friends (Android 8.0+; allow "install unknown apps" the first time).
+- First run: open "online 键盘" → "Enable this IME" → "Change default IME" and pick it.
+- **Upgrades must use the same signing key**: this build is signed with the project key (`CN=Mera-k, OU=Dev, O=Mera-k`), so a previously installed copy upgrades in place; uninstalling wipes on-device data (clipboard history, learned words, credential keys).
+- When sharing, include the source link (GPL-3.0 requirement): <https://github.com/Mera-k/KeyBoard>.
+
 ## Build
 
 Requirements: JDK 17, Android SDK (compileSdk 34 / minSdk 26), Gradle 8.9 (bundled wrapper).
 
 ```bash
 # Unix/macOS: ./gradlew; Windows (cmd/PowerShell): .\gradlew.bat
-python build_apk.py              # builds release to ./com.jinn.inputmethod.apk
+python build_apk.py              # builds release to ./com.mera.onlinekeyboard.apk
 python build_apk.py --install    # build & install to a connected device
 python build_apk.py --clean      # clean build
 ./gradlew assembleDebug          # Debug (unsigned)

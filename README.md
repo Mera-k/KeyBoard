@@ -1,9 +1,12 @@
-# 精灵输入法
+# online 键盘
 
-轻量安卓输入法（IME）：26 键 / 9 键全拼、双拼（8 套）、九宫格数字盘、剪贴板历史、分类词库。拼音、剪贴板、词库全部本机运行，无需服务端；
+轻量安卓输入法（IME）：26 键 / 9 键全拼、双拼（8 套）、九宫格数字盘、剪贴板历史、自定义词库。拼音、剪贴板、词库全部本机运行，无需服务端；
 APK 约 3.8MB，不含离线语音数据（支持按需下载或本地导入离线语音引擎与开源模型）。
 
 [English](README_EN.md) ｜ 中文
+
+> 本项目是 [yezijinn/Jinn_AndroidInputMethod](https://github.com/yezijinn/Jinn_AndroidInputMethod) 的修改版，
+> 按 GPL-3.0 分发；修改始于 2026-12-08。
 
 > **语音听写为可选**：9 种识别方式 —— 本机离线（Sherpa-ONNX，免网络免密钥，可按需下载或本地导入引擎与开源模型）、
 > 自建 [CapsWriter Offline](https://github.com/HaujetZhao/CapsWriter-Offline)（Docker），以及自带凭据的 7 家在线服务：
@@ -39,7 +42,7 @@ APK 约 3.8MB，不含离线语音数据（支持按需下载或本地导入离�
 - 按键震动：关闭 / 弱 / 中 / 强 四档（默认 中）；删除 / 清空用双段触感（静音下也是唯一辨识线索）
 
 **词库与学习**
-- 分类词库（设置页「补充短语词库」）：内置 40 万条，另提供三个下载包 —— 2级词库 +90万（建议下载）/ 3级词库 +70万 / 4级词库 +21万；首次构建索引时在空闲后台加载，之后启动即用，下载后自动重启输入法
+- 词库（设置页「自定义词库」）：内置 40 万条短语，开箱即用，不联网也能打出常用词；可导入自己的 `.txt`（每行「词 拼音」）或直接「快捷补充」，上限 8M 字符 / 5 万条，保存即生效
 - 自定义词库（同页两个入口，共用同一份文本）：**导入 .txt** 选自己写好的 `.txt`；**快捷补充** 打开一页直接编辑，保存即生效。每行「词 拼音」（如 `黄霄雲 huang xiao yun`）—— 分隔符随你怎么打：几个空格、全角空格、NBSP、TAB 都认，导入 / 保存后自动整理成标准格式（`词 空格 拼音`）；上限 8M 字符（8,388,608）/ 5 万条；转成可选词库包 `custom_user.txt.xz` 与内置词库合并出候选，重启输入法生效。**词组不受生僻字表限制**（繁体、生僻字照打），单字仍按「加更多生僻字」的档位开关放行；随配置备份一起导出导入（含源文本），词库页可重新编辑或删除
 - 用户词频学习：记住点过的候选并排到前面；数据只留本机，可关
 - 选择台账 / 用户词库（默认关）：把 26 键真正上屏的候选按「词 + 读音」逐行追加到本机文件，作为自己的定制词库原料；只增不删，关闭即删文件。开启需在说明弹框里手输大写 `OK`。可在设置页「生成用户词库」查看频次、导出 Rime / TSV / 纯词表并导入。该文件不随配置备份迁移
@@ -99,13 +102,21 @@ APK 约 3.8MB，不含离线语音数据（支持按需下载或本地导入离�
 音频 16kHz / 单声道 / 16bit 小端 PCM，40ms 一帧（1280 字节）、单次 ≤60 秒；
 鉴权是 HMAC-SHA256 两级 Base64 的 URL 签名，凭据（APPID / APIKey / APISecret）由用户在应用内填写并加密保存在本机。
 
+## 安装与分享
+
+- 直接把根目录的 `com.mera.onlinekeyboard.apk` 发给朋友安装即可（Android 8.0+，首次需允许「安装未知来源应用」）。
+- 首次使用：打开「online 键盘」→「启用本输入法」→「改默认输入法」选中它。
+- **覆盖升级必须同签名**：本包用项目自己的密钥（`CN=Mera-k, OU=Dev, O=Mera-k`）签名，装过旧版可直接覆盖安装；
+  卸载会连本机数据（剪贴板历史 / 习惯词 / 凭据密钥）一起清掉。
+- 分享时请一并附上源码地址（GPL-3.0 要求）：<https://github.com/Mera-k/KeyBoard>。
+
 ## 构建
 
 环境：JDK 17、Android SDK（compileSdk 34 / minSdk 26）、Gradle 8.9（项目内置 wrapper）。
 
 ```bash
 # Unix/macOS 用 ./gradlew；Windows(cmd/PowerShell) 用 .\gradlew.bat
-python build_apk.py              # 编译 release → ./com.jinn.inputmethod.apk
+python build_apk.py              # 编译 release → ./com.mera.onlinekeyboard.apk
 python build_apk.py --install    # 编译并安装到设备
 python build_apk.py --clean      # clean 后全新编译
 ./gradlew assembleDebug          # Debug（未签名）
@@ -131,9 +142,8 @@ python build_apk.py --clean      # clean 后全新编译
 - `simplify.txt.xz`：繁→简单字映射（2,965 项，源 OpenCC TSCharacters）——把繁体候选折回简体，词频 / 消费区间 / 排序的键都按简体走（缺了它，「頭髮」只折得回「头髮」）
 - `pinyin_syllables.txt.xz`：合法音节全集（421 个；`lue`/`nue` 保留 —— 双拼输出 ue 型，切分与 üe 折返都要用）
 
-可选词库不进 APK，在「分类词库」页按需下载到 `filesDir/dicts/`（第 2 / 3 / 4 部分，
-90 / 70 / 21 万条，2026-10-10 重切；下载包首次使用会生成索引缓存，见「存储占用」页）。
-构建工具见 `tools/dict_builder/`。
+词库全部随包内置，**不提供任何在线下载源**；自定义词库写入 `filesDir/dicts/custom_user.txt.xz`，
+与内置词库同一条装载通道（首次使用会生成索引缓存，见「存储占用」页）。构建工具见 `tools/dict_builder/`。
 
 ## 许可证与致谢
 

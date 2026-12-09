@@ -1,6 +1,6 @@
 ---
 schema: agents-conventions/1
-doc: 项目约定（精灵输入法 · Android IME）
+doc: 项目约定（online 键盘 · Android IME）
 role: conventions
 audience: maintainer
 updated: 2026-12-04
@@ -11,7 +11,7 @@ details: .wwlia-handoff/memory/agents-extras.md（候选栏 / 键面提示 / 双
 ledger: BUG.md（台账入口）+ .wwlia-handoff/ledger/（详情六册）
 ---
 
-# AGENTS.md · 精灵输入法（Android IME）
+# AGENTS.md · online 键盘（Android IME）
 
 ## 0. 速览（30 秒）
 
@@ -138,8 +138,8 @@ Keystore 失效（换机 / 重置 / 改锁屏）时等价「未配置」需重�
 
 ## 命名规则
 
-- 产品显示名 = **「精灵输入法」**（纯中文输入法、面向中文用户，**不设英文名**；确需英文名时一律写 `JinnIME`）。
-  旧称停用：显示名原为「Jinn拼音输入法」，文档标题原为「Jinn 拼音输入法」，英文 README 标题原为 `Jinn Pinyin IME`
+- 产品显示名 = **「online 键盘」**（面向中文用户；英文名一律写 `JinnIME`，内部标识不随显示名变）。
+  上一代显示名「精灵输入法」已停用，仅在历史文档（`更新日志.md` 旧条目、`docs/`）中保留
 - 改名时的**完整波及面**：`strings.xml` 的 `app_name` 与 `settings_title`；`README.md` / `README_EN.md` / `功能总览.md`
   的标题；发版说明模板 `.relnotes.md` 的首行；`build_apk.py`、`tools/dict_builder/*.py` 的模块说明与命令行描述；
   `tools/*.ps1` 的文件抬头；`docs/DATA_SOURCES.md` 的抬头与词库小节
@@ -148,8 +148,8 @@ Keystore 失效（换机 / 重置 / 改锁屏）时等价「未配置」需重�
 - 旧名在这些地方**属原文、不得改**：带日期的报告与交接快照（`docs/归档/2026-09/安全与质量评审-*.md`〔2026-11-30 起仅本机保留、不入库〕、`.wwlia-handoff/2026*`、
   `更新日志.md` 历史发版正文）、工具目录（`.codebuddy/`、`.workbuddy/`）、已产出的宣传配音与录屏
   （`docs/设计-其他/PPT设计方案.md`、`docs/ppt_build/`，改名要重录重渲染）
-- `Jinn_AndroidInputMethod` 是远程仓库标识，被 `UpdateChecker`（`REPO`）、`OptionalDicts` 下载 URL 与 `gh release --repo`
-  引用，**不随产品名改**（改了直接破坏「检查更新」与词库下载）
+- `Mera-k/KeyBoard` 是远程仓库标识，被 `UpdateChecker`（`OWNER`/`REPO`）、`OptionalDicts` 的下载 URL 与 `gh release --repo`
+  引用，**不随产品名改**（改了直接破坏「检查更新」；词库包下载入口目前关闭，常量仍指本仓库）
 - `JinnIme`（日志 TAG / 日志目录 `Diagnostics.DIR_NAME`）是内部标识，同样不随显示名变动（改了丢历史日志）
 
 ## 文字风格
@@ -171,10 +171,10 @@ Keystore 失效（换机 / 重置 / 改锁屏）时等价「未配置」需重�
 - **顺序固定：Gitee 优先、GitHub 同步**（约定第 11 条）：国内 GitHub 常超时 / 被重置，先推它会让发版在最需要时必失败；Gitee 可直连，末端仍要双端逐字节一致。主分支只推 `main`（`origin` + `gitee`，不推 `master`）。
   两个入口：网页 `build-apk.yml`（Gitee 步骤在前，失败即整 job 失败）/ 本地 `python tools/release_dual.py --tag <纯日期> --notes-file .relnotes.md`（`--dry-run` 只看顺序）；守卫 `BuildToolGatesTest` 两条，改顺序即红。细节见分册「发版顺序」。
 - 发版为覆盖式：版本号 = 编译日期 `yyyyMMdd`（= `versionCode`）；同日覆盖同一 tag，跨天新建；发布包固定命名
-  `com.jinn.inputmethod.apk`（构建脚本直接产出到仓库根）
+  `com.mera.onlinekeyboard.apk`（构建脚本直接产出到仓库根）
 - **Release 正文 ≤10 行且 ≤200 字**（详细改动一律写进 `更新日志.md`）：只写本版新增 / 修复 / 验证 + 一句
   「详细变更见仓库 `更新日志.md`」；不累积历史正文；发布前数一遍行数与字数
-- 附件覆盖上传（不是新增并列文件），发完删掉历史 Release 里的 `com.jinn.inputmethod.apk`（双端只留最新一版，Release 与 tag 保留）；**词库包附件不动**（`dict_part{2,3,4}.txt.xz`，tag `dict-parts-20261010-v1`）
+- 附件覆盖上传（不是新增并列文件），发完删掉历史 Release 里的旧同名附件（只留最新一版，Release 与 tag 保留）；**不再有词库包附件**（分片词库下载入口已关闭，`OptionalDicts` 常量保留但页面不展示）
 - **绝对禁止发布 Draft，只发正式发行版**（永久）：Release list 出现 Draft 即缺陷。
   根因：删 tag 再重建时 GitHub 把原 release 降级为 Draft 挂到 untagged 对象上，新建的才是正式版；只删列表第一个会反复残留。须 `gh api …/releases --paginate` 全量列出逐个 `-X DELETE`，复核 drafts=0，并校验 `--json isDraft` 为 false。
 - 校验：双端下载 URL 各拉一次，`sha256` 与本地发布包三方一致才算完成。⚠ 同日覆盖发版别拿体积判断有没有换上 ——
@@ -201,7 +201,7 @@ Keystore 失效（换机 / 重置 / 改锁屏）时等价「未配置」需重�
 - **测试一律用 debug 变体 + 正式证书签名**（作者 2026-10-17 指定，长期有效）：
   `gradlew assembleDebug` → `python tools/sign_debug.py`（复用 `<keystore-dir>` 的同一密钥、别名 = applicationId、
   口令取自 `JinnPassword.md`）→ `adb push` + `su -c 'pm install -r'`。验签必须显示
-  **`CN=Jinn, OU=Dev, O=yezijinn`**；出现别的主体即为用了 debug keystore，禁止安装。
+  **`CN=Mera-k, OU=Dev, O=Mera-k`**；出现别的主体即为用了 debug keystore，禁止安装。
   理由：debug 未混淆、`Diagnostics.KEY_TRACE = BuildConfig.DEBUG` 全开，排障信息完整；
   而同包名同签名可**覆盖**已装 release（数据与 Keystore 都不受影响），不必卸载。
   ⚠ 禁止直接 `adb install app-debug.apk`（那是 debug 密钥签的，必被 ColorOS 拦 `Failure [-99]`，且违反签名规定）。

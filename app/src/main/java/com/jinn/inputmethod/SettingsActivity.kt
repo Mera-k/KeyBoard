@@ -75,20 +75,10 @@ class SettingsActivity : ComponentActivity() {
     /** 「只使用繁体字」胶囊开关（2026-09-27 起：候选里的简体字全部替换为繁体字；与「自动唤起键盘」同行） */
     private lateinit var switchUseTraditional: Switch
 
-    /**
-     * 「补充短语词库」入口当前是不是提醒态（2 级词库未就位）。
-     *
-     * null = 还没应用过（首次进页面前）。只用来省掉重复的视图改动与日志 —— `onResume` 每次
-     * 回来都会调 [refreshDictEntryEmphasis]，状态没变就不该动视图。
-     */
-    private var dictEntryEmphasized: Boolean? = null
-
     // 检查更新：版本号取构建日期，与远程 tag 比较
     private lateinit var btnCheckUpdate: Button
-    /** 「打开下载页面」：与检查结果无关，直接跳 Gitee 发行版列表 */
+    /** 「打开下载页面」：与检查结果无关，直接跳发行版列表（GitHub Releases） */
     private lateinit var btnUpdateDownload: Button
-    /** 「填写反馈意见」：全宽单按钮，直达问卷（文案作者域，代码下发） */
-    private lateinit var btnFeedback: Button
     /** 更新检查状态：只区分「空闲 / 进行中」，结果由对话框呈现（见 [UpdateState]） */
     private var updateState: UpdateState = UpdateState.Idle
 
@@ -250,7 +240,6 @@ class SettingsActivity : ComponentActivity() {
         findViewById<TextView>(R.id.text_use_traditional_desc).text = "开启后候选全部显示繁体字"
         btnCheckUpdate = findViewById(R.id.btn_check_update)
         btnUpdateDownload = findViewById(R.id.btn_update_download)
-        bindFeedbackEntry()
         bindCheckUpdate()
         // 打开设置页时的自动检查：距上次成功检查 ≥7 天才执行（失败静默，见 maybeAutoCheckUpdate）
         maybeAutoCheckUpdate()
@@ -266,15 +255,13 @@ class SettingsActivity : ComponentActivity() {
         findViewById<Button>(R.id.btn_symbol_order).setOnClickListener {
             startActivity(Intent(this, SymbolOrderActivity::class.java))
         }
-        // 补充短语词库：独立页面按需下载分片短语库（词库_第 2/3/4 部分）
+        // 自定义词库：独立页面（导入 .txt / 快捷补充）。分片词库包的下载入口已移除，
+        // 本应用只随包内置词库，页面里也不再出现任何外部下载源。
         findViewById<Button>(R.id.btn_dict_expand).setOnClickListener {
-            Diagnostics.i(TAG, "设置页: 打开分类词库")
+            Diagnostics.i(TAG, "设置页: 打开词库页")
             runCatching { startActivity(Intent(this, DictManagerActivity::class.java)) }
-                .onFailure { Diagnostics.w(TAG, "打开分类词库失败: ${it.message}") }
+                .onFailure { Diagnostics.w(TAG, "打开词库页失败: ${it.message}") }
         }
-        // 2 级词库没就位时，这个入口要比旁边那个更显眼 —— 词库直接决定能打出多少词，
-        // 而原先它只是一行同款普通按钮，下没下载过看起来一模一样
-        refreshDictEntryEmphasis()
         // 按钮圆角间隙（键盘外观）：独立页面。入口文案为「键盘外观自选」—— 布局仍引用原
         // string，运行时由这里的文本覆盖
         findViewById<Button>(R.id.btn_key_appearance).apply {
@@ -471,44 +458,7 @@ class SettingsActivity : ComponentActivity() {
 
         // 翻译设置页返回：状态摘要（已配置 / 未配置）可能已变
         if (::textTranslateState.isInitialized) refreshTranslateState()
-        // 从分类词库页返回：刚下完 2 级词库时提醒态要收回去，否则按钮一直亮着
-        refreshDictEntryEmphasis()
     }
-
-    /**
-     * 「补充短语词库」入口的提醒态：2 级词库没就位时换成主按钮外观（极光渐变填充 + 加粗 + 反差字色），
-     * 就位后回到次级外观。
-     *
-     * 为什么值得这么显眼：词库直接决定能打出多少词，而「没下载」在一排同款按钮里看不出任何差别，
-     * 用户也就不会去点。判据与分类词库页的「已安装」同一句（[OptionalDicts.isInstalled]），
-     * **旧包也算没就位**（换发版后老用户停在上一个版本，同样该提醒）。
-     *
-     * 不拿「索引就绪」（[PinyinEngine.isOptionalIndexReady]）当判据：它受首次加载时机影响，
-     * 装好了也可能有几秒显示成未装，按钮会闪一下再收回去。
-     */
-    private fun refreshDictEntryEmphasis() {
-        val btn = findViewById<Button>(R.id.btn_dict_expand) ?: return
-        val ready = OptionalDicts.isInstalled(
-            File(filesDir, PinyinEngine.OPT_DICT_DIR),
-            OptionalDicts.LEVEL2,
-        )
-        val emphasized = !ready
-        // 只在状态真的变了时改视图与写日志：onResume 每回来一次都调，重复改会白重绘
-        if (dictEntryEmphasized == emphasized) return
-        dictEntryEmphasized = emphasized
-        btn.setBackgroundResource(
-            if (emphasized) R.drawable.btn_aurora_primary else R.drawable.btn_aurora_secondary,
-        )
-        btn.setTextColor(getColor(if (emphasized) R.color.text_on_accent else R.color.text_primary))
-        btn.setTypeface(null, if (emphasized) Typeface.BOLD else Typeface.NORMAL)
-        Diagnostics.i(
-            TAG,
-            "补充短语词库入口: ${if (emphasized) "提醒态（2 级词库未就位）" else "常规态"}",
-        )
-    }
-
-
-
 
     // 第三方 APP 访问权限管理已移除：规范要求 JinnIme 不提供第三方读取 History API。
     // 对应 ClipboardPermissionActivity / PermissionStore / Provider 已删除。
@@ -867,21 +817,6 @@ class SettingsActivity : ComponentActivity() {
     private fun openUrl(url: String) {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
             .onFailure { Diagnostics.w(TAG, "打开更新页失败: ${it.message}") }
-    }
-
-    /**
-     * 「填写反馈意见」：全宽单按钮，用系统默认浏览器打开问卷（`FEEDBACK_URL`）。
-     *
-     * 与 [bindCheckUpdate] 的「打开下载页面」同口径：一律走 [openUrl]，
-     * 没有可处理 `ACTION_VIEW` 的应用时只留 W 日志，不抛到主线程。
-     */
-    private fun bindFeedbackEntry() {
-        btnFeedback = findViewById(R.id.btn_feedback)
-        btnFeedback.text = TEXT_FEEDBACK
-        btnFeedback.setOnClickListener {
-            Diagnostics.i(TAG, "设置页: 打开反馈问卷")
-            openUrl(FEEDBACK_URL)
-        }
     }
 
     /**
@@ -1757,25 +1692,18 @@ class SettingsActivity : ComponentActivity() {
          */
         const val TEXT_VOICE_ENTRY = "语音转为文字"
 
-    /** 反馈入口按钮：全宽一行，点开系统浏览器直达问卷（作者域文案，逐字固定） */
-    const val TEXT_FEEDBACK = "填写反馈意见 可直发给作者"
-
-    /** 反馈问卷地址（腾讯问卷） */
-    const val FEEDBACK_URL = "https://wj.qq.com/s2/28787005/t3ej/"
-
-        /**
-         * 最底部使用说明（六行，`\n` 分隔）。
-         *
-         * 2026-11-01：原第 5 行「启用语音输入之后,长按空格键即可进入语音功能页面」已过期
-         * （语音改成松手即转文字），改写成现在的说法。文案仍走代码常量，
-         * `values/strings.xml` 里那条 `settings_usage` 保持原样不动。
-         */
-        const val TEXT_USAGE = "拼音键盘：26 键全拼 / 双拼（8 套方案），空格选词。\n" +
-            "长串拼音打错了：点候选栏右侧的 ✕ 可整串清掉\n" +
-            "「删除键」双击再长按，清空整个输入框。\n" +
-            "拼音键盘按下的字母，按回车直接输出英文。\n" +
-            "长按空格键：按住说话，上滑取消，松手转文字\n" +
-            "作者 https://github.com/yezijinn"
+    /**
+     * 最底部使用说明（五行，`\n` 分隔）。
+     *
+     * 2026-11-01：原第 5 行「启用语音输入之后,长按空格键即可进入语音功能页面」已过期
+     * （语音改成松手即转文字），改写成现在的说法。文案仍走代码常量，
+     * `values/strings.xml` 里那条 `settings_usage` 保持同文（未被布局引用）。
+     */
+    const val TEXT_USAGE = "拼音键盘：26 键全拼 / 双拼（8 套方案），空格选词。\n" +
+        "长串拼音打错了：点候选栏右侧的 ✕ 可整串清掉\n" +
+        "「删除键」双击再长按，清空整个输入框。\n" +
+        "拼音键盘按下的字母，按回车直接输出英文。\n" +
+        "长按空格键：按住说话，上滑取消，松手转文字"
 
         /**
          * 「检查更新」看门狗超时：两源串行的总预算（`UpdateChecker.TOTAL_BUDGET_MS` = 25s）+ 5s 余量。

@@ -16,7 +16,8 @@ import java.net.URL
  * 版本方案：versionCode 取构建当日日期（yyyyMMdd，纯整数），天然单调可比，
  * versionName 仅展示不参与比较。远程真源取仓库 tag 中的最大日期数字。
  *
- * 源策略：**Gitee 优先，GitHub 备选**；Gitee 拉取失败才回退 GitHub，两源皆失败才判网络异常。
+ * 源策略：**Gitee 优先，GitHub 备选**（顺序见 [GITEE_MIRROR]：本仓库目前只有 GitHub 源，
+ * 该开关为 false 时直接走 GitHub，不做一次必然 404 的探测）；两源皆失败才判网络异常。
  * 顺序如此定是因为国内网络下 GitHub 常常超时/被重置，把它当首选会让多数用户直接落到
  * 「网络异常」（统一规范 6.9 定规）；Gitee 可直连，公开仓库的 tags API 匿名可访问。
  * Gitee 的网页 /tags 会返回 405，所以它改走开放 API，
@@ -25,9 +26,18 @@ import java.net.URL
  */
 object UpdateChecker {
 
-    private const val OWNER = "yezijinn"
-    private const val REPO = "Jinn_AndroidInputMethod"
-    private const val UA = "jinn-update-check"
+    private const val OWNER = "Mera-k"
+    private const val REPO = "KeyBoard"
+    private const val UA = "online-keyboard-update-check"
+
+    /**
+     * 是否还有 Gitee 镜像源。
+     *
+     * 本仓库目前只发布在 GitHub（[OWNER]/[REPO]），Gitee 侧没有同名仓库：保持 false 就跳过
+     * Gitee 探测，省掉每次检查一次必然 404 的请求。将来在 Gitee 建镜像后改成 true 即可，
+     * 源顺序仍是 Gitee 优先（国内网络下它更稳）。
+     */
+    private const val GITEE_MIRROR = false
     private const val TIMEOUT_MS = 10_000
 
     /**
@@ -89,8 +99,8 @@ object UpdateChecker {
             "https://github.com/$OWNER/$REPO/releases"
         }
 
-    /** 「打开下载页面」跳转地址：Gitee 发行版列表（附件下载入口），与当前更新源无关。 */
-    fun downloadPageUrl(): String = "https://gitee.com/$OWNER/$REPO/releases"
+    /** 「打开下载页面」跳转地址：发行版列表（附件下载入口），与当前更新源无关。 */
+    fun downloadPageUrl(): String = "https://github.com/$OWNER/$REPO/releases"
 
     /** 自动检查间隔：设置页每次打开最多触发一次，两次成功检查之间至少隔 7 天 */
     internal const val AUTO_CHECK_INTERVAL_MS = 7L * 24 * 60 * 60 * 1000
@@ -152,8 +162,10 @@ object UpdateChecker {
      */
     private fun fetchLatest(): Latest {
         val deadline = System.currentTimeMillis() + TOTAL_BUDGET_MS
-        fetchFromGitee(deadline)?.let { return it }
-        Diagnostics.i(TAG, "Gitee 源无可用标签，回退 GitHub")
+        if (GITEE_MIRROR) {
+            fetchFromGitee(deadline)?.let { return it }
+            Diagnostics.i(TAG, "Gitee 源无可用标签，回退 GitHub")
+        }
         fetchFromGithub(deadline)?.let { return it }
         throw IOException("all update sources unreachable")
     }

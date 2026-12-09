@@ -11,8 +11,8 @@ import os
 import re
 import subprocess
 
-ROOT = r"C:\AI_WORKSPACE\PROJECTS\com.jinn.inputmethod"
-PROJ = "com.jinn.inputmethod"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJ = "com.mera.onlinekeyboard"
 ks_root = os.environ["JINN_KEYSTORE_ROOT"]
 
 keystore = os.path.join(ks_root, PROJ, "release.jks")

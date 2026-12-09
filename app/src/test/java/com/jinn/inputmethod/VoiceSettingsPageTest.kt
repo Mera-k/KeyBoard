@@ -138,20 +138,22 @@ class VoiceSettingsPageTest {
         val usage = Regex("""const val TEXT_USAGE = ([\s\S]*?)\n\n""").find(code)
             ?.groupValues?.get(1)
             ?: error("源码里没找到 TEXT_USAGE 常量")
-        // 六行 = 五个 \n 分隔符（多一行少一行都说明文案被改过）
-        assertEquals("使用说明必须正好六行", 5, Regex("""\\n""").findAll(usage).count())
+        // 五行 = 四个 \n 分隔符（多一行少一行都说明文案被改过）
+        assertEquals("使用说明必须正好五行", 4, Regex("""\\n""").findAll(usage).count())
         for (line in listOf(
             "拼音键盘：26 键全拼 / 双拼（8 套方案），空格选词。",
             "长串拼音打错了：点候选栏右侧的 ✕ 可整串清掉",
             "「删除键」双击再长按，清空整个输入框。",
             "拼音键盘按下的字母，按回车直接输出英文。",
             "长按空格键：按住说话，上滑取消，松手转文字",
-            "作者 https://github.com/yezijinn",
         )) {
             assertTrue("使用说明缺了这一行：$line", line in usage)
         }
         // 过期的那句必须彻底消失（用户第 1 条点名要改）
         assertFalse("使用说明仍留着过期的语音说明", "启用语音输入之后" in usage)
+        // 作者署名与外部问卷已移除（本应用由使用者自行维护，不再指向原作者）
+        assertFalse("使用说明仍留着作者署名", "作者 https://" in usage)
+        assertFalse("反馈问卷常量仍在", "FEEDBACK_URL" in code)
     }
 
     @Test

@@ -578,7 +578,7 @@ class DocsReferenceTest {
     }
 
     /** 构建产物在仓库根的文件名 —— 必须与 `build_apk.py` 的 `output_apk` 一致。 */
-    private val APK_FILE_NAME = "com.jinn.inputmethod.apk"
+    private val APK_FILE_NAME = "com.mera.onlinekeyboard.apk"
 
     /**
      * README 的 APK 体积声明必须与本地发布包相符（`BUG.md` L-165）。
@@ -895,6 +895,12 @@ class DocsReferenceTest {
      * 真值来自 `OptionalDicts` 的展示名（`"2级词库 +90万条短语"`）：换包时改名，真值随之更新；
      * 两份面向用户的文档必须跟上 —— README 是外部读者的唯一依据，功能总览是全量清单。
      */
+    /**
+     * 分片词库包已关闭下载（2026-12-09）：清单与条数仍留在源码里，但**文档不得再宣传可下载的包**。
+     *
+     * 反向钉住：一旦有人把下载入口或「+90 万」这类宣传文案加回来，这里立刻红 —— 后者会让用户点了
+     * 找不到下载源（本仓库不再发布这些附件）。
+     */
     @Test
     fun 可选词库包条数必须与源码一致() {
         // 剥注释后再取（`BUG.md` L-1339）：拿原文对拍时，注释里一句同形样例就能骗过这条计数
@@ -902,40 +908,17 @@ class DocsReferenceTest {
         val counts = Regex("""name = "\d级词库 \+(\d+)万条短语"""").findAll(src)
             .map { it.groupValues[1] }.toList()
         assertEquals("OptionalDicts 的包名换了写法（本守卫要跟着改）", listOf("90", "70", "21").sorted(), counts.sorted())
-        for (name in listOf("README.md", "功能总览.md")) {
+        for (name in listOf("README.md", "README_EN.md", "功能总览.md")) {
             val text = readDoc(name) ?: continue
-            for (n in counts) {
-                assertTrue(
-                    "$name 缺当前包条数 +$n 万（重切包后要同步文档）",
-                    "+$n 万" in text || "+${n}万" in text,
-                )
+            val stray = Regex("""\+(\d+)\s*万""").findAll(text).map { it.groupValues[1] }.toSet()
+            assertTrue("$name 仍在宣传可下载的分片词库包：+${stray.sorted().joinToString(" / ")} 万", stray.isEmpty())
+            for (k in "90K,70K,21K".split(',')) {
+                assertTrue("$name 仍写着包条数 $k", k !in text)
             }
-            // 反向不写死旧值：文档里任何**非当前**的 `+N 万` 都是重切包后的残留。
-            // 内置 40 万 / 29.9 万键这类不带 `+`，不会误伤（写死 40/50/60 则漏下一次重切的新旧值）
-            val stray = Regex("""\+(\d+)\s*万""").findAll(text).map { it.groupValues[1] }
-                .filter { it !in counts }.toSet()
-            assertTrue(
-                "$name 还写着旧包条数 +${stray.sorted().joinToString(" / ")} 万（当前 ${counts.joinToString(" / ")}）",
-                stray.isEmpty(),
-            )
         }
-        // 英文 README 按 K 计数，钉住整句结构：只查中文文档会漏 —— 2026-10-12 复核时
-        // 它的技术附录里仍留着重切前的 400K / 500K / 600K（功能说明那段早已是 900K / 700K / 210K）
-        val en = readDoc("README_EN.md") ?: return
-        val kCounts = counts.map { (it.toInt() * 10).toString() }
-        val packs = Regex("""parts 2 / 3 / 4: (\d+)K / (\d+)K / (\d+)K""").findAll(en)
-            .map { it.groupValues.drop(1) }.toSet()
-        assertEquals("README_EN 的包条数行应恰为源码值（写法变了 / 改一处漏一处？）", setOf(kCounts), packs)
-        for (k in kCounts) assertTrue("README_EN 缺当前包条数 ${k}K", "${k}K" in en)
-        // 同一条数字在四处的写法各异，只钉其中几处仍会「改一处漏一处」（2026-10-12 的真实缺陷）：
-        // 中文 README 的附录按「万条」写、英文 README 的功能说明按 K 写 —— 两处一起按结构钉住
-        val cnReadme = readDoc("README.md") ?: error("找不到 README.md")
-        val cnPart = Regex("""第 2 / 3 / 4 部分，\s*(\d+) / (\d+) / (\d+) 万条""").findAll(cnReadme)
-            .map { it.groupValues.drop(1) }.toSet()
-        assertEquals("README 的「第 2 / 3 / 4 部分」条数应恰为源码值（写法变了 / 改一处漏一处？）", setOf(counts), cnPart)
-        val enLevels = Regex("""level 2 (\d+)K \(recommended\), level 3 (\d+)K, level 4 (\d+)K""").findAll(en)
-            .map { it.groupValues.drop(1) }.toSet()
-        assertEquals("README_EN 的 level 2/3/4 条数应恰为源码值", setOf(kCounts), enLevels)
+        // 正面钉一句现状，避免文档只删不写：读者要知道「为什么没有下载」
+        val overview = readDoc("功能总览.md") ?: error("找不到 功能总览.md")
+        assertTrue("功能总览 必须说明词库全部内置、不提供在线下载源", "不提供任何在线下载源" in overview)
     }
 
     /**

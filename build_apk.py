@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 r"""
-精灵输入法 一键构建脚本：编译带正式签名的 release APK。
+online 键盘 一键构建脚本：编译带正式签名的 release APK。
 
 用法：
     python build_apk.py                      # 编译 release，复制 APK 到根目录
@@ -15,9 +15,9 @@ r"""
         3) %USERPROFILE%\JinnKeyStores
       根目录下按包名取密钥：<根目录>/<applicationId>/release.jks，密码读同级的 JinnPassword.md。
 产物：app/build/outputs/apk/release/app-release.apk
-复制到：**根目录只留一个** ./com.jinn.inputmethod.apk —— 固定名，发布与装机都用它，
+复制到：**根目录只留一个** ./com.mera.onlinekeyboard.apk —— 固定名，发布与装机都用它，
         因此根目录那份永远是本次构建的产物（发布前仍应核对 sha256，见 AGENTS.md 发版节）。
-        同时清掉旧命名的遗留产物（jinn-release.apk、com.jinn.inputmethod.<14位时间戳>.APK）。
+        同时清掉旧命名的遗留产物（jinn-release.apk、com.mera.onlinekeyboard.<14位时间戳>.APK）。
 
 签名流程（顺序不可调换）：
     AGP 产物 → 去掉 META-INF → zipalign 4 字节对齐 → apksigner 签名 → 校验
@@ -40,7 +40,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent
-APPLICATION_ID = "com.jinn.inputmethod"
+APPLICATION_ID = "com.mera.onlinekeyboard"
 
 
 def keystore_root_candidates():
@@ -449,7 +449,7 @@ def main():
         f"（时长 {min(durations)}-{max(durations)}ms）"
     )
 
-    # 3. 复制到根目录：**只留一个**固定命名的产物 ./com.jinn.inputmethod.apk。
+    # 3. 复制到根目录：**只留一个**固定命名的产物 ./com.mera.onlinekeyboard.apk。
     #    用一个固定名而不是时间戳名，是为了不发错包：根目录那份永远就是本次构建的产物，
     #    发布 / 装机都直接用它，不需要再从一堆历史副本里挑（用户 2026-10-02 明确要求）。
     output_apk = ROOT / f"{APPLICATION_ID}.apk"
@@ -459,7 +459,7 @@ def main():
     # 清掉**旧命名**的遗留产物，别让根目录继续堆历史副本。
     # ⚠ 只按**精确模式**删，绝不用 `*.APK` 这类通配 —— Windows / PowerShell 的通配
     # 大小写不敏感，历史上正是它把发布包一起删掉了（见 `.workbuddy/memory` 2026-09-23 的记录）。
-    # 时间戳模式要求「包名 + 恰好 14 位数字 + .APK」，因此永远匹配不到上面的 com.jinn.inputmethod.apk。
+    # 时间戳模式要求「包名 + 恰好 14 位数字 + .APK」，因此永远匹配不到上面的 com.mera.onlinekeyboard.apk。
     # 大小写不敏感是必须的：glob 在 Windows 上本来就不区分大小写，
     # 正则若区分，小写扩展名的遗留件（…20261002090827.apk）会被 glob 选中却判不中 ⇒ 静默漏清（L-469）。
     ts_pattern = re.compile(rf"{re.escape(APPLICATION_ID)}\.\d{{14}}\.APK\Z", re.IGNORECASE)

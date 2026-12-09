@@ -66,7 +66,7 @@ class UpdateCheckerTest {
         assertTrue(UpdateChecker.releasesUrl(20260926, "gitee").endsWith("/releases/tag/20260926"))
         // GitHub 分支走发行版列表页，带不带 tag 都一样
         assertEquals(
-            "https://github.com/yezijinn/Jinn_AndroidInputMethod/releases",
+            "https://github.com/Mera-k/KeyBoard/releases",
             UpdateChecker.releasesUrl(20260926, "github", "20260926"),
         )
     }
@@ -275,8 +275,8 @@ class UpdateCheckerTest {
 
         val xml = resFile("values/strings.xml").readText()
         assertTrue(
-            "失败文案必须按同一优先级写：访问 gitee.com / github.com 失败",
-            "在线最新版本：访问 gitee.com / github.com 失败" in xml,
+            "失败文案必须与启用中的源一致（本仓库只有 GitHub 源）",
+            "在线最新版本：访问 github.com 失败" in xml,
         )
     }
 

@@ -34,6 +34,15 @@ import java.io.FileOutputStream
  */
 class DictManagerActivity : Activity() {
 
+    /**
+     * 是否展示可下载的「可选词库包」（分片短语库）。
+     *
+     * `false` = 只保留「自定义词库」卡片：本应用随包内置 40 万条词库，三个分片包没有对外发布源
+     * （不把使用者引到任何人的 Release 附件）。下载代码与 `OptionalDicts` 清单都留着，
+     * 将来自己传了附件把这里改 `true` 就能恢复。
+     */
+    private val showOptionalPacks = false
+
     /** 主题应用点：与设置页同一套（早于 onCreate，避免先按系统配置渲染一帧再换色） */
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(ThemeManager.themedContext(newBase, Prefs(newBase)))
@@ -82,13 +91,17 @@ class DictManagerActivity : Activity() {
         // 提示：四句各占一行，避免被系统折行（2026-10-03 补足到四句：
         // 下载取舍 / 下载后重启 / 加载时机 / 以后不用等）。
         // 这四句对三个包通用，只在顶部说一次 —— 卡片里重复三遍反而啰嗦。
-        listOf(
-            R.string.dict_manager_hint_line1,
-            R.string.dict_manager_hint_line2,
-            R.string.dict_load_timing,
-            R.string.dict_startup_instant,
-        ).forEachIndexed { i, res ->
-            root.addView(hint(getString(res)), matchWrap(top = if (i == 0) 4 else 0))
+        // 下载相关的四句提示只在展示分片包时才有意义（自定义词库卡片自带说明），
+        // 所以整体跟着 [showOptionalPacks] 走。
+        if (showOptionalPacks) {
+            listOf(
+                R.string.dict_manager_hint_line1,
+                R.string.dict_manager_hint_line2,
+                R.string.dict_load_timing,
+                R.string.dict_startup_instant,
+            ).forEachIndexed { i, res ->
+                root.addView(hint(getString(res)), matchWrap(top = if (i == 0) 4 else 0))
+            }
         }
 
         // 动态状态行：初始隐藏，下载/删除时才出现。单行 + 省略号，
@@ -407,8 +420,10 @@ class DictManagerActivity : Activity() {
         // （BUG.md L-831；对照下载回调里那句 L-800 —— 那次实测过「一次刷新异常会杀 IME 进程」）
         runCatching {
             listHost.removeAllViews()
-            for (dict in OptionalDicts.ALL) {
-                listHost.addView(buildCard(dict), matchWrap(bottom = 2))
+            if (showOptionalPacks) {
+                for (dict in OptionalDicts.ALL) {
+                    listHost.addView(buildCard(dict), matchWrap(bottom = 2))
+                }
             }
             // 用户自定义词库：导入为 OPT_DICT_DIR/custom_user.txt.xz，引擎与备份均走可选包同一通道
             listHost.addView(buildCustomCard(), matchWrap(bottom = 2))

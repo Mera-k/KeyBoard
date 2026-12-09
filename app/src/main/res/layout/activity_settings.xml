@@ -76,18 +76,8 @@
                 android:maxLines="3"/>
         </LinearLayout>
 
-        <!-- 反馈意见：全宽单按钮，直达问卷（2026-11-23 按要求新增；文案在代码里下发） -->
-        <LinearLayout
-            style="@style/SettingsCardRow">
-
-            <Button
-                style="@style/SettingsButton"
-                android:id="@+id/btn_feedback"
-                android:minWidth="0dp" />
-        </LinearLayout>
-
         <!-- 检查更新：版本号取构建日期（yyyyMMdd）与远程 tag 比较；打开设置页时自动检查（7 天一次），
-             同行右侧为 Gitee 下载页入口 -->
+             同行右侧为发行版下载页入口（GitHub Releases） -->
         <LinearLayout
             style="@style/SettingsCardRow">
 
@@ -153,7 +143,7 @@
                 android:text="@string/favorite_entry_title" />
         </LinearLayout>
 
-        <!-- 词库补充 / 键盘外观：两个入口按钮并排，各自打开独立页面设置 -->
+        <!-- 词库 / 键盘外观：两个入口按钮并排（词库页只剩「自定义词库」导入与快捷编辑） -->
         <LinearLayout
             style="@style/SettingsCardRow">
 

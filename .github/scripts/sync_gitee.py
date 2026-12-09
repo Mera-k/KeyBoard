@@ -3,7 +3,7 @@
 """把已构建的 APK 同步到 Gitee Release（与 GitHub 端逐字节一致）。
 
 用法（token 走环境变量 GITEE_TOKEN）：
-    python3 sync_gitee.py --repo yezijinn/Jinn_AndroidInputMethod --tag 20261011 \
+    python3 sync_gitee.py --repo Mera-k/KeyBoard --tag 20261011 \
         --apk com.jinn.inputmethod.apk --sha256 <hex> --notes-file notes.md
 
 行为：

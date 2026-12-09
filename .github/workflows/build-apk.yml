@@ -38,7 +38,7 @@ jobs:
     # 固定 24.04：ubuntu-latest 自 2026-10-19 起漂移到 26，构建环境别跟着漂
     runs-on: ubuntu-24.04
     env:
-      APK_NAME: com.jinn.inputmethod.apk
+      APK_NAME: com.mera.onlinekeyboard.apk
     steps:
       - uses: actions/checkout@v7
 
@@ -60,8 +60,8 @@ jobs:
           [ -n "$STORE_PASS" ] || { echo "缺少 secret: JINN_KEYSTORE_PASSWORD"; exit 1; }
           [ -n "$KEY_PASS" ] || { echo "缺少 secret: JINN_KEY_PASSWORD"; exit 1; }
           root="$RUNNER_TEMP/JinnKeyStores"
-          mkdir -p "$root/com.jinn.inputmethod"
-          printf '%s' "$JKS_B64" | tr -d ' \t\r\n' | base64 -d > "$root/com.jinn.inputmethod/release.jks"
+          mkdir -p "$root/com.mera.onlinekeyboard"
+          printf '%s' "$JKS_B64" | tr -d ' \t\r\n' | base64 -d > "$root/com.mera.onlinekeyboard/release.jks"
           # build_apk.py 从 JinnPassword.md 的 markdown 表格行取口令
           printf '| `-storepass` | %s |\n| `-keypass` | %s |\n' "$STORE_PASS" "$KEY_PASS" > "$root/JinnPassword.md"
           chmod 600 "$root/com.jinn.inputmethod/release.jks" "$root/JinnPassword.md"
@@ -98,7 +98,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: apk-${{ steps.apk.outputs.version_code }}
-          path: com.jinn.inputmethod.apk
+          path: com.mera.onlinekeyboard.apk
           if-no-files-found: error
 
       - name: 生成发布说明
@@ -160,7 +160,7 @@ jobs:
             exit 0
           fi
           python3 .github/scripts/sync_gitee.py \
-            --repo yezijinn/Jinn_AndroidInputMethod \
+            --repo Mera-k/KeyBoard \
             --tag "$TAG" \
             --apk "$APK_NAME" \
             --sha256 "$SHA256" \

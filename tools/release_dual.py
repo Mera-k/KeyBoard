@@ -42,8 +42,8 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-REPO = "yezijinn/Jinn_AndroidInputMethod"
-APK_NAME = "com.jinn.inputmethod.apk"
+REPO = "Mera-k/KeyBoard"
+APK_NAME = "com.mera.onlinekeyboard.apk"
 MAX_APK_BYTES = 5 * 1024 * 1024
 MAX_NOTE_LINES = 10
 MAX_NOTE_CHARS = 200
